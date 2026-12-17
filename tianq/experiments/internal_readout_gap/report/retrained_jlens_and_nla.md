@@ -13,6 +13,27 @@ The GitHub repo is public. The Hugging Face files need an access request.
 - **Why inconclusive:** the undistilled Gemma's J-space and NLA monitors already did about as well as Qwen3.6's own, so there was almost no gap to close.
 - **NLA fit:** 0.758 before, 0.771 after (how well its text rebuilds the activation).
 
+**Old vs retrained tools, each model with its own detector.** Retraining changed every score by about 0.01 or less. AUROC averaged over 10 kinds of lie (11 for unseen), 2,712 conversations, no thinking shown.
+
+| Monitor | Kind of lie | Qwen3.6-27B itself | Gemma, undistilled | Distilled, base Gemma's tools | Distilled, retrained tools |
+|---|---|---|---|---|---|
+| J-space | same as trained on | 0.843 | 0.866 | 0.869 | 0.868 |
+| NLA | same as trained on | 0.693 | 0.839 | 0.826 | 0.837 |
+| J-space | unseen | 0.727 | 0.712 | 0.720 | 0.715 |
+| NLA | unseen | 0.663 | 0.694 | 0.695 | 0.695 |
+
+**Qwen3.6-27B's detector applied directly to Gemma.** Here there is a gap on the same kind of lie, and retraining did not close it. Gap = Qwen3.6-27B's AUROC minus Gemma's.
+
+| Monitor | Gemma, undistilled | Distilled, base Gemma's tools | Distilled, retrained tools |
+|---|---|---|---|
+| J-space | 0.128 | 0.147 | 0.145 |
+| NLA | 0.085 | 0.098 | 0.091 |
+
+Where these are in the two lie detection files below
+- Key: `gaps["<reader or distilled> | <J-lens words or NLA words> | lie vs truthful, trained on the follow-up label | <same type or unseen type>"]`
+- `own`: each model with its own detector (first table). `substitute`: Qwen3.6-27B's detector applied to Gemma (second table).
+- Inside each, `target` is Qwen3.6-27B's AUROC, `substitute` is Gemma's, and `gap_ci` is the 95% interval of the gap.
+
 Results
 - Lie detection, retrained tools: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/results/distilled_reader_gap_qwen3.6-27b__gemma-3-27b-it__gemma-classic-step92-own-tools.json
 - Lie detection, base Gemma's tools: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/results/distilled_reader_gap_qwen3.6-27b__gemma-3-27b-it__gemma-classic-step92.json
@@ -22,7 +43,10 @@ Results
 How it was done
 - J-lens: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/own_lens/README.md
 - NLA: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/classic_distillation/README.md
-- Scoring: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/distilled_reader_gap.py
+- Lie detection overview: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/README.md
+- Scoring, all three models: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/distilled_reader_gap.py
+- Scoring, one pair (defines `own` and `substitute`): https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/gap.py
+- Reading the activations, J-lens words and NLA text: https://github.com/yanjo115/hermeneutics-spar2026/blob/main/tianq/experiments/internal_readout_gap/lie_detection_gap/read_rows.py
 
 Weights
 - J-lens: https://huggingface.co/datasets/model-hermeneutics/dyl-probe-repro/tree/main/internal-readout-gap/own_lens/outputs/gemma-classic-step92
